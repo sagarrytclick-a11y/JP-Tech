@@ -8,6 +8,7 @@ import type { BlogPostView } from "@/lib/blog-seed";
  */
 
 export const SITE_URL = site.url;
+export const SOCIAL_PROFILES = Object.values(site.social);
 export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 export const LOCAL_BUSINESS_ID = `${SITE_URL}/#localbusiness`;
 export const WEBSITE_ID = `${SITE_URL}/#website`;
@@ -129,7 +130,7 @@ export function organizationSchema() {
     address: postalAddress,
     areaServed,
     knowsAbout,
-    sameAs: [site.social.linkedin],
+    sameAs: SOCIAL_PROFILES,
     contactPoint: [
       {
         "@type": "ContactPoint",
@@ -178,7 +179,7 @@ export function localBusinessSchema() {
     },
     areaServed,
     parentOrganization: { "@id": ORGANIZATION_ID },
-    sameAs: [site.social.linkedin],
+    sameAs: SOCIAL_PROFILES,
     hasOfferCatalog: {
       "@type": "OfferCatalog",
       name: "Development services",

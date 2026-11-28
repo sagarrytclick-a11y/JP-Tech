@@ -6,7 +6,7 @@ import {
   ShieldCheck,
   type LucideIcon,
 } from "lucide-react";
-import { FaLinkedinIn } from "react-icons/fa";
+import { FaFacebookF, FaInstagram, FaLinkedinIn } from "react-icons/fa";
 import ContactForm from "@/components/site/ContactForm";
 import { site } from "@/lib/site";
 
@@ -52,6 +52,8 @@ const steps = [
 
 const socials = [
   { label: "LinkedIn", href: site.social.linkedin, icon: FaLinkedinIn },
+  { label: "Facebook", href: site.social.facebook, icon: FaFacebookF },
+  { label: "Instagram", href: site.social.instagram, icon: FaInstagram },
 ];
 
 export default function ContactSection({

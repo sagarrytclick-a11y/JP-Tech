@@ -1,5 +1,7 @@
 import {
   FaEnvelope,
+  FaFacebookF,
+  FaInstagram,
   FaMapMarkerAlt,
   FaPhoneAlt,
   FaLinkedinIn,
@@ -8,6 +10,8 @@ import { site } from "@/lib/site";
 
 const socials = [
   { label: "LinkedIn", href: site.social.linkedin, icon: FaLinkedinIn },
+  { label: "Facebook", href: site.social.facebook, icon: FaFacebookF },
+  { label: "Instagram", href: site.social.instagram, icon: FaInstagram },
 ];
 
 /**

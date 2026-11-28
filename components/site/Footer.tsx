@@ -1,6 +1,8 @@
 import Link from "next/link";
 import {
   FaEnvelope,
+  FaFacebookF,
+  FaInstagram,
   FaLinkedinIn,
   FaMapMarkerAlt,
   FaPhoneAlt,
@@ -40,6 +42,8 @@ const resourceLinks = [
 
 const socials = [
   { label: "LinkedIn", href: site.social.linkedin, icon: FaLinkedinIn },
+  { label: "Facebook", href: site.social.facebook, icon: FaFacebookF },
+  { label: "Instagram", href: site.social.instagram, icon: FaInstagram },
 ];
 
 export default function Footer() {

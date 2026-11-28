@@ -30,7 +30,10 @@ export const site = {
   emailFrom: 'JP Technology <Abhishek@vidyavriddhi.com>',
 
   social: {
-    linkedin: 'https://linkedin.com/company/jptechnology',
+    linkedin:
+      'https://www.linkedin.com/posts/webdevelopment-digitalsolutions-jptechnologies-share-7355892852918235136-ZvJY/',
+    facebook: 'https://www.facebook.com/profile.php?id=61596809047664',
+    instagram: 'https://www.instagram.com/jptechnologies123/',
   },
 
   nav: [
