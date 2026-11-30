@@ -5,6 +5,7 @@ import ChatWidget from "@/components/chat/ChatWidget";
 import FloatingButtons from "@/components/site/FloatingButtons";
 import { ContactProvider } from "@/components/contact/ContactProvider";
 import JsonLd from "@/components/seo/JsonLd";
+import MetaPixel from "@/components/seo/MetaPixel";
 import { site } from "@/lib/site";
 import { siteDescription, siteGraph } from "@/lib/seo";
 import "./globals.css";
@@ -124,6 +125,7 @@ export default function RootLayout({
       className={`${GeistSans.variable} ${GeistMono.variable}`}
     >
       <head>
+        <MetaPixel />
         <JsonLd id="site-schema" data={siteGraph()} />
       </head>
       <body className="min-h-screen bg-ink text-fg antialiased">
