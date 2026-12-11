@@ -70,7 +70,7 @@ Worker configuration.
 ### Configure production secrets
 
 Set every value from `.env` as a Worker secret (or in the dashboard under
-Workers & Pages → `jp-technologies` → Settings → Variables and Secrets):
+Workers & Pages → `jp-tech` → Settings → Variables and Secrets):
 
 ```bash
 npx wrangler secret put MONGODB_URI
@@ -123,11 +123,11 @@ config".
 - The Free plan allows 10 ms of CPU time per request. Static pages are served
   straight from the assets binding, but dynamic routes (`/blogs`, `/careers`,
   the admin APIs) do server rendering and DB work; watch
-  Workers & Pages → `jp-technologies` → Logs after deploy. If you see
+  Workers & Pages → `jp-tech` → Logs after deploy. If you see
   "exceeded CPU time", either upgrade to Workers Paid ($5/month, 30 s CPU) or
   add caching in front of those routes.
 - After the first deploy, attach the domain under Workers & Pages →
-  `jp-technologies` → Settings → Domains & Routes.
+  `jp-tech` → Settings → Domains & Routes.
 
 ## Deploying to Netlify
 
