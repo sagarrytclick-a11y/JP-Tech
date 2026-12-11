@@ -13,7 +13,7 @@ export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 export const LOCAL_BUSINESS_ID = `${SITE_URL}/#localbusiness`;
 export const WEBSITE_ID = `${SITE_URL}/#website`;
 export const LOGO_URL = `${SITE_URL}/icon.png`;
-export const DEFAULT_OG_IMAGE = `${SITE_URL}/opengraph-image`;
+export const DEFAULT_OG_IMAGE = `${SITE_URL}/opengraph-image.png`;
 
 export const siteDescription =
   "JP Technology is a web and IT agency in Noida, India building business websites, custom CRM dashboards, mobile apps, SaaS platforms, and AI automation for growing companies.";
@@ -25,7 +25,7 @@ export function absoluteUrl(path = "/"): string {
 export function ogImage(alt: string) {
   return [
     {
-      url: "/opengraph-image",
+      url: "/opengraph-image.png",
       width: 1200,
       height: 630,
       alt,

@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { isValidObjectId } from 'mongoose';
-import { connectDB } from '@/lib/db';
-import Enquiry from '@/models/Enquiry';
+import { getEnquiryModel } from '@/lib/db';
 import { getAuthUser } from '@/lib/auth';
 
 const STATUSES = ['pending', 'resolved', 'follow'];
@@ -27,7 +26,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   }
 
   try {
-    await connectDB();
+    const Enquiry = await getEnquiryModel();
     const result = await Enquiry.findByIdAndUpdate(id, { status }, { new: true }).lean();
     if (!result) {
       return NextResponse.json({ error: 'Not found' }, { status: 404 });
@@ -53,7 +52,7 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
   }
 
   try {
-    await connectDB();
+    const Enquiry = await getEnquiryModel();
     const result = await Enquiry.findByIdAndDelete(id);
     if (!result) {
       return NextResponse.json({ error: 'Not found' }, { status: 404 });

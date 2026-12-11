@@ -1,5 +1,3 @@
-import { existsSync } from "node:fs";
-import path from "node:path";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -21,17 +19,6 @@ const clients: Client[] = [
   { name: "KollegeApply", file: "kollegeapply.png" },
   { name: "K2eG", file: "k2eg.png" },
 ];
-
-const LOGO_DIR = path.join(process.cwd(), "public", "images", "clients");
-
-/** Logos are optional: drop a file in /public/images/clients and it appears. */
-function logoExists(file: string) {
-  try {
-    return existsSync(path.join(LOGO_DIR, file));
-  } catch {
-    return false;
-  }
-}
 
 export default function ClienteleSection() {
   return (
@@ -76,8 +63,6 @@ export default function ClienteleSection() {
         <div className="overflow-hidden rounded-[22px] border border-line/80 bg-panel/40 sm:rounded-[26px]">
           <div className="-mb-px -mr-px grid grid-cols-2 sm:grid-cols-3">
             {clients.map((client) => {
-              const hasLogo = logoExists(client.file);
-
               return (
                 <div
                   key={client.name}
@@ -88,32 +73,17 @@ export default function ClienteleSection() {
                     className="pointer-events-none absolute inset-0 bg-accent/[0.05] opacity-0 transition-opacity duration-300 group-hover:opacity-100"
                   />
 
-                  {hasLogo ? (
-                    <span className="relative flex h-14 w-[136px] items-center justify-center rounded-xl bg-white p-2 shadow-[0_8px_20px_-14px_rgba(0,0,0,0.7)] transition-all duration-300 group-hover:scale-[1.04] group-hover:shadow-[0_14px_28px_-14px_rgba(217,119,6,0.45)] sm:h-16 sm:w-[152px] sm:p-2.5">
-                      <span className="relative h-full w-full">
-                        <Image
-                          src={`/images/clients/${client.file}`}
-                          alt={`${client.name} logo`}
-                          fill
-                          sizes="152px"
-                          className="object-contain"
-                        />
-                      </span>
+                  <span className="relative flex h-14 w-[136px] items-center justify-center rounded-xl bg-white p-2 shadow-[0_8px_20px_-14px_rgba(0,0,0,0.7)] transition-all duration-300 group-hover:scale-[1.04] group-hover:shadow-[0_14px_28px_-14px_rgba(217,119,6,0.45)] sm:h-16 sm:w-[152px] sm:p-2.5">
+                    <span className="relative h-full w-full">
+                      <Image
+                        src={`/images/clients/${client.file}`}
+                        alt={`${client.name} logo`}
+                        fill
+                        sizes="152px"
+                        className="object-contain"
+                      />
                     </span>
-                  ) : (
-                    <span className="relative flex h-10 w-[132px] items-center justify-center gap-2 sm:h-11 sm:w-[150px]">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line/70 bg-panel-soft text-[10.5px] font-bold uppercase tracking-[0.02em] text-accent/80 transition-colors duration-300 group-hover:border-accent/40 group-hover:text-accent">
-                        {client.name
-                          .split(" ")
-                          .map((word) => word[0])
-                          .join("")
-                          .slice(0, 2)}
-                      </span>
-                      <span className="text-[11.5px] font-semibold leading-[1.2] tracking-[-0.01em] text-fg/70 transition-colors duration-300 group-hover:text-fg sm:text-[12.5px]">
-                        {client.name}
-                      </span>
-                    </span>
-                  )}
+                  </span>
                 </div>
               );
             })}

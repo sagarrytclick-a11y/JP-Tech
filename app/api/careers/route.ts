@@ -1,13 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse, after } from "next/server";
-import { connectDB } from "@/lib/db";
+import { getCareerApplicationModel } from "@/lib/db";
 import { getAuthUser } from "@/lib/auth";
 import { sendCareerEmail } from "@/lib/email";
 import { isImageKitConfigured, uploadToImageKit } from "@/lib/imagekit";
 import { site } from "@/lib/site";
 import { careerSchema } from "@/lib/validation";
 import { careerPositions } from "@/lib/careers";
-import CareerApplication from "@/models/CareerApplication";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -108,7 +107,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    await connectDB();
+    const CareerApplication = await getCareerApplicationModel();
     const application = await CareerApplication.create({
       ...parsed.data,
       resumeUrl,
@@ -158,7 +157,7 @@ export async function GET(req: NextRequest) {
     const status = searchParams.get("status") || "";
     const query = (searchParams.get("q") || "").trim();
 
-    await connectDB();
+    const CareerApplication = await getCareerApplicationModel();
 
     const filter: Record<string, unknown> = {};
     if (status && (STATUSES as readonly string[]).includes(status)) {

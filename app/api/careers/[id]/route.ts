@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isValidObjectId } from "mongoose";
-import { connectDB } from "@/lib/db";
+import { getCareerApplicationModel } from "@/lib/db";
 import { getAuthUser } from "@/lib/auth";
-import CareerApplication from "@/models/CareerApplication";
 
 const STATUSES = ["new", "shortlisted", "rejected"];
 
@@ -30,7 +29,7 @@ export async function PATCH(
   }
 
   try {
-    await connectDB();
+    const CareerApplication = await getCareerApplicationModel();
     const application = await CareerApplication.findByIdAndUpdate(
       id,
       { status },
@@ -62,7 +61,7 @@ export async function DELETE(
   }
 
   try {
-    await connectDB();
+    const CareerApplication = await getCareerApplicationModel();
     const result = await CareerApplication.findByIdAndDelete(id);
     if (!result) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });

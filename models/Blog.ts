@@ -24,4 +24,4 @@ const BlogSchema = new mongoose.Schema(
 BlogSchema.index({ published: 1, publishedAt: -1 });
 BlogSchema.index({ createdAt: -1 });
 
-export default mongoose.models.Blog || mongoose.model('Blog', BlogSchema);
+export default BlogSchema;

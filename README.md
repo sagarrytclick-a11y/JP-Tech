@@ -53,6 +53,68 @@ node scripts/test-smtp.mjs        # verify SMTP login only
 node scripts/test-smtp.mjs --send # verify login and send a real test email
 ```
 
+## Deploying to Cloudflare Workers
+
+This app deploys to Cloudflare Workers through the
+[OpenNext Cloudflare adapter](https://opennext.js.org/cloudflare)
+(`@opennextjs/cloudflare`). `wrangler.jsonc` and `open-next.config.ts` hold the
+Worker configuration.
+
+### Prerequisites
+
+- Node.js 20.9+ and npm
+- A Cloudflare account (the Free plan works: the built Worker is ~2.1 MiB
+  gzipped, under the Free plan's 3 MiB limit).
+- `npx wrangler login`
+
+### Configure production secrets
+
+Set every value from `.env` as a Worker secret (or in the dashboard under
+Workers & Pages → `jp-technologies` → Settings → Variables and Secrets):
+
+```bash
+npx wrangler secret put MONGODB_URI
+npx wrangler secret put JWT_SECRET
+npx wrangler secret put ADMIN_PASSWORD
+# ...repeat for SMTP_*, IMAGEKIT_*, GROQ_*, NOTIFICATION_EMAIL, EMAIL_CC
+```
+
+`NEXT_PUBLIC_*` variables are inlined by `next build`, so export them (or put
+them in `.env.production`) before deploying:
+
+```bash
+export NEXT_PUBLIC_SITE_URL=https://jptechnologies.co
+npm run deploy
+```
+
+### Commands
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Next.js dev server (Node.js runtime) |
+| `npm run preview` | Build and run the app in the local Workers runtime |
+| `npm run deploy` | Build and deploy the Worker to Cloudflare |
+| `npm run upload` | Build and upload a new Worker version without promoting it |
+| `npm run cf-typegen` | Regenerate `cloudflare-env.d.ts` from `wrangler.jsonc` |
+
+### Cloudflare notes
+
+- Database connections are opened per request in `lib/db.ts`; Cloudflare does
+  not allow sockets to be reused across requests.
+- SMTP works through `nodejs_compat`. Cloudflare blocks port 25, so keep
+  `SMTP_PORT=465` (implicit TLS) or `587` (STARTTLS).
+- `next/image` runs with `unoptimized: true`, so images are served as uploaded
+  (no billed Cloudflare Images transformations). Keep source images reasonably
+  sized.
+- The Free plan allows 10 ms of CPU time per request. Static pages are served
+  straight from the assets binding, but dynamic routes (`/blogs`, `/careers`,
+  the admin APIs) do server rendering and DB work; watch
+  Workers & Pages → `jp-technologies` → Logs after deploy. If you see
+  "exceeded CPU time", either upgrade to Workers Paid ($5/month, 30 s CPU) or
+  add caching in front of those routes.
+- After the first deploy, attach the domain under Workers & Pages →
+  `jp-technologies` → Settings → Domains & Routes.
+
 ## Deploying to Netlify
 
 Netlify's secret scanner looks for the values of environment variables marked

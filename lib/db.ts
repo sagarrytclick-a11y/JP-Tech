@@ -1,37 +1,54 @@
-import mongoose from 'mongoose';
+import mongoose, { type Connection } from 'mongoose';
+import { cache } from 'react';
+import BlogSchema from '@/models/Blog';
+import CareerApplicationSchema from '@/models/CareerApplication';
+import EnquirySchema from '@/models/Enquiry';
 
 const MONGODB_URI =
   process.env.MONGODB_URI?.trim() || 'mongodb://127.0.0.1:27017/jptechnologies';
 
-const cached: {
-  conn: typeof mongoose | null;
-  promise: Promise<typeof mongoose> | null;
-} = { conn: null, promise: null };
+const CONNECTION_OPTIONS = {
+  // Fail fast instead of letting requests hang when the database is down.
+  serverSelectionTimeoutMS: 10000,
+  connectTimeoutMS: 10000,
+  bufferCommands: false,
+} as const;
 
-export async function connectDB() {
-  if (cached.conn) return cached.conn;
-
-  if (!cached.promise) {
-    cached.promise = mongoose
-      .connect(MONGODB_URI, {
-        // Fail fast instead of letting requests hang when the database is down.
-        serverSelectionTimeoutMS: 5000,
-        connectTimeoutMS: 5000,
-        bufferCommands: false,
-      })
-      .catch((error) => {
-        // Allow the next request to retry instead of caching a rejected promise.
-        cached.promise = null;
-        throw error;
-      });
-  }
+/**
+ * Cloudflare Workers cannot share a socket between requests ("Cannot perform
+ * I/O on behalf of a different request"), so the connection is created inside
+ * the request context instead of being cached in a module-level singleton.
+ *
+ * `cache()` dedupes the connection for the duration of a single request and
+ * falls back to a fresh connection when called outside a request (build time).
+ */
+export const connectDB = cache(async (): Promise<Connection> => {
+  const connection = mongoose.createConnection(MONGODB_URI, CONNECTION_OPTIONS);
 
   try {
-    cached.conn = await cached.promise;
+    await connection.asPromise();
   } catch (error) {
-    cached.promise = null;
+    await connection.destroy().catch(() => undefined);
     throw error;
   }
 
-  return cached.conn;
+  return connection;
+});
+
+export async function getEnquiryModel() {
+  const connection = await connectDB();
+  return connection.models.Enquiry ?? connection.model('Enquiry', EnquirySchema);
+}
+
+export async function getBlogModel() {
+  const connection = await connectDB();
+  return connection.models.Blog ?? connection.model('Blog', BlogSchema);
+}
+
+export async function getCareerApplicationModel() {
+  const connection = await connectDB();
+  return (
+    connection.models.CareerApplication ??
+    connection.model('CareerApplication', CareerApplicationSchema)
+  );
 }

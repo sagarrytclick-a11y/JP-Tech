@@ -11,6 +11,9 @@ const nextConfig: NextConfig = {
   // crawlers and SEO audit tools cannot see.
   htmlLimitedBots: /.*/,
   images: {
+    // Cloudflare Workers has no image optimizer in the free plan (Cloudflare
+    // Images transformations are billed), so serve the source files as-is.
+    unoptimized: true,
     formats: ["image/avif", "image/webp"],
     remotePatterns: [
       {
@@ -49,3 +52,8 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
+
+// Makes Cloudflare bindings available during `next dev` and hooks the adapter
+// into the local development server. No-op during `next build`.
+import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
+initOpenNextCloudflareForDev();

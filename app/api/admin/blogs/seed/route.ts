@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
-import { connectDB } from "@/lib/db";
+import { getBlogModel } from "@/lib/db";
 import { getAuthUser } from "@/lib/auth";
 import { blogSeedPosts } from "@/lib/blog-seed";
-import Blog from "@/models/Blog";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +10,7 @@ export async function POST() {
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   try {
-    await connectDB();
+    const Blog = await getBlogModel();
 
     let imported = 0;
     let skipped = 0;

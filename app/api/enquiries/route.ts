@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { NextRequest, NextResponse, after } from 'next/server';
-import { connectDB } from '@/lib/db';
-import Enquiry from '@/models/Enquiry';
+import { getEnquiryModel } from '@/lib/db';
 import { getAuthUser } from '@/lib/auth';
 import { sendEnquiryEmail } from '@/lib/email';
 import { isImageKitConfigured, uploadToImageKit } from '@/lib/imagekit';
@@ -135,7 +134,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    await connectDB();
+    const Enquiry = await getEnquiryModel();
     const enquiry = await Enquiry.create({
       name,
       email,
@@ -194,7 +193,7 @@ export async function GET(req: NextRequest) {
     const status = searchParams.get('status') || '';
     const query = (searchParams.get('q') || '').trim();
 
-    await connectDB();
+    const Enquiry = await getEnquiryModel();
 
     const filter: Record<string, unknown> = {};
     if (status && (STATUSES as readonly string[]).includes(status)) {

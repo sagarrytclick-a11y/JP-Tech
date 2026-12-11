@@ -1,10 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { connectDB } from "@/lib/db";
+import { getBlogModel } from "@/lib/db";
 import { getAuthUser } from "@/lib/auth";
 import { blogSchema, toBlogPayload, type BlogInput } from "@/lib/blog-validation";
 import { serializeBlog } from "@/lib/blogs";
 import { slugify } from "@/lib/slug";
-import Blog from "@/models/Blog";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +21,7 @@ export async function GET(
   const { id } = await params;
 
   try {
-    await connectDB();
+    const Blog = await getBlogModel();
     const post = await Blog.findById(id).lean();
     if (!post) return NextResponse.json({ error: "Post not found" }, { status: 404 });
     return NextResponse.json({ post: serializeBlog(post as Record<string, unknown>) });
@@ -50,7 +49,7 @@ export async function PATCH(
       );
     }
 
-    await connectDB();
+    const Blog = await getBlogModel();
 
     const update = buildPayload(parsed.data);
     const requestedSlug = slugify(parsed.data.slug || parsed.data.title);
@@ -92,7 +91,7 @@ export async function DELETE(
   const { id } = await params;
 
   try {
-    await connectDB();
+    const Blog = await getBlogModel();
     const post = await Blog.findByIdAndDelete(id);
     if (!post) return NextResponse.json({ error: "Post not found" }, { status: 404 });
     return NextResponse.json({ success: true });

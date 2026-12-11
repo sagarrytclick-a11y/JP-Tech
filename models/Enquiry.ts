@@ -19,4 +19,4 @@ const EnquirySchema = new mongoose.Schema({
 EnquirySchema.index({ createdAt: -1 });
 EnquirySchema.index({ status: 1, createdAt: -1 });
 
-export default mongoose.models.Enquiry || mongoose.model('Enquiry', EnquirySchema);
+export default EnquirySchema;

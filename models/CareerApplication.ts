@@ -21,5 +21,4 @@ const CareerApplicationSchema = new mongoose.Schema(
 CareerApplicationSchema.index({ createdAt: -1 });
 CareerApplicationSchema.index({ status: 1, createdAt: -1 });
 
-export default mongoose.models.CareerApplication ||
-  mongoose.model("CareerApplication", CareerApplicationSchema);
+export default CareerApplicationSchema;

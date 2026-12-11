@@ -1,10 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { connectDB } from "@/lib/db";
+import { getBlogModel } from "@/lib/db";
 import { getAuthUser } from "@/lib/auth";
 import { blogSchema, toBlogPayload } from "@/lib/blog-validation";
 import { getAllBlogsForAdmin, getBlogsForAdmin, serializeBlog } from "@/lib/blogs";
 import { slugify } from "@/lib/slug";
-import Blog from "@/models/Blog";
 
 export const dynamic = "force-dynamic";
 
@@ -64,7 +63,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    await connectDB();
+    const Blog = await getBlogModel();
 
     const base = slugify(parsed.data.slug || parsed.data.title) || `post-${Date.now()}`;
     let slug = base;

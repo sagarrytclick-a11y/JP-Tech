@@ -1,5 +1,4 @@
-import { connectDB } from "@/lib/db";
-import Blog from "@/models/Blog";
+import { getBlogModel } from "@/lib/db";
 import { blogSeedPosts, type BlogPostView } from "@/lib/blog-seed";
 
 type LeanBlog = Record<string, unknown>;
@@ -37,7 +36,7 @@ export async function getPublishedBlogs(limit = 50): Promise<{
   source: "database" | "starter";
 }> {
   try {
-    await connectDB();
+    const Blog = await getBlogModel();
     const docs = await Blog.find({ published: true })
       .sort({ publishedAt: -1, createdAt: -1 })
       .limit(limit)
@@ -51,7 +50,11 @@ export async function getPublishedBlogs(limit = 50): Promise<{
       posts: (docs as unknown as LeanBlog[]).map(serializeBlog),
       source: "database",
     };
-  } catch {
+  } catch (error) {
+    console.error(
+      "[blogs] Database read failed, serving starter posts:",
+      error instanceof Error ? error.message : error
+    );
     return { posts: blogSeedPosts.slice(0, limit), source: "starter" };
   }
 }
@@ -60,7 +63,7 @@ export async function getBlogBySlug(slug: string): Promise<BlogPostView | null> 
   const normalized = slug.trim().toLowerCase();
 
   try {
-    await connectDB();
+    const Blog = await getBlogModel();
     const doc = await Blog.findOne({ slug: normalized, published: true }).lean();
     if (doc) return serializeBlog(doc as unknown as LeanBlog);
 
@@ -74,7 +77,11 @@ export async function getBlogBySlug(slug: string): Promise<BlogPostView | null> 
     }
 
     return null;
-  } catch {
+  } catch (error) {
+    console.error(
+      "[blogs] Database read failed, serving starter post:",
+      error instanceof Error ? error.message : error
+    );
     return (
       blogSeedPosts.find((post) => post.slug === normalized && post.published) ??
       null
@@ -83,7 +90,7 @@ export async function getBlogBySlug(slug: string): Promise<BlogPostView | null> 
 }
 
 export async function getAllBlogsForAdmin() {
-  await connectDB();
+  const Blog = await getBlogModel();
   const docs = await Blog.find({})
     .select("-content")
     .sort({ publishedAt: -1, createdAt: -1 })
@@ -104,7 +111,7 @@ export async function getBlogsForAdmin({
   status?: AdminBlogStatus;
   query?: string;
 }) {
-  await connectDB();
+  const Blog = await getBlogModel();
 
   const safeLimit = Math.min(50, Math.max(5, limit));
   const safePage = Math.max(1, page);
