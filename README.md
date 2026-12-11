@@ -92,10 +92,24 @@ npm run deploy
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Next.js dev server (Node.js runtime) |
+| `npm run build` | Build the Cloudflare Worker bundle (runs `opennextjs-cloudflare build`) |
+| `npm run build:next` | Plain Next.js build (`next build`) without the Worker bundle |
 | `npm run preview` | Build and run the app in the local Workers runtime |
 | `npm run deploy` | Build and deploy the Worker to Cloudflare |
 | `npm run upload` | Build and upload a new Worker version without promoting it |
 | `npm run cf-typegen` | Regenerate `cloudflare-env.d.ts` from `wrangler.jsonc` |
+
+### Workers Builds (Git-connected deploys)
+
+If you connect the repo in Cloudflare Workers Builds, use:
+
+- **Build command:** `npm run build`
+- **Deploy command:** `npx wrangler deploy` (or `npm run deploy`)
+
+`npm run build` produces `.open-next`, and `wrangler deploy` detects the
+OpenNext project and hands off to `opennextjs-cloudflare deploy`. A deploy
+without a prior OpenNext build fails with "Could not find compiled Open Next
+config".
 
 ### Cloudflare notes
 

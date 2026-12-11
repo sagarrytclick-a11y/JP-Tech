@@ -12,4 +12,11 @@ import { defineCloudflareConfig } from "@opennextjs/cloudflare";
  *   import r2IncrementalCache from "@opennextjs/cloudflare/overrides/incremental-cache/r2-incremental-cache";
  *   export default defineCloudflareConfig({ incrementalCache: r2IncrementalCache });
  */
-export default defineCloudflareConfig({});
+const config = {
+  ...defineCloudflareConfig({}),
+  // `npm run build` runs this adapter, so tell OpenNext to invoke Next.js
+  // directly instead of `npm run build` again (which would recurse forever).
+  buildCommand: "next build",
+};
+
+export default config;
