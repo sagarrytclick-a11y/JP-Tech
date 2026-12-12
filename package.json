@@ -4,15 +4,10 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "opennextjs-cloudflare build",
-    "build:next": "next build",
+    "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:smtp": "node scripts/test-smtp.mjs",
-    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
-    "upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
-    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
+    "test:smtp": "node scripts/test-smtp.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",
@@ -29,7 +24,6 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
-    "@opennextjs/cloudflare": "^1.21.0",
     "@tailwindcss/postcss": "^4",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^20",
@@ -40,7 +34,6 @@
     "eslint-config-next": "16.5.1",
     "postcss": "^8.5.32",
     "tailwindcss": "^4",
-    "typescript": "^5",
-    "wrangler": "^4.173.1"
+    "typescript": "^5"
   }
 }

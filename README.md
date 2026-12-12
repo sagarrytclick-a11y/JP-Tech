@@ -53,81 +53,41 @@ node scripts/test-smtp.mjs        # verify SMTP login only
 node scripts/test-smtp.mjs --send # verify login and send a real test email
 ```
 
-## Deploying to Cloudflare Workers
+## Deploying to Vercel
 
-This app deploys to Cloudflare Workers through the
-[OpenNext Cloudflare adapter](https://opennext.js.org/cloudflare)
-(`@opennextjs/cloudflare`). `wrangler.jsonc` and `open-next.config.ts` hold the
-Worker configuration.
+This app deploys to [Vercel](https://vercel.com) as a standard Next.js project
+(no adapter or extra configuration needed).
 
-### Prerequisites
+### Steps
 
-- Node.js 20.9+ and npm
-- A Cloudflare account (the Free plan works: the built Worker is ~2.1 MiB
-  gzipped, under the Free plan's 3 MiB limit).
-- `npx wrangler login`
-
-### Configure production secrets
-
-Set every value from `.env` as a Worker secret (or in the dashboard under
-Workers & Pages → `jp-tech` → Settings → Variables and Secrets):
-
-```bash
-npx wrangler secret put MONGODB_URI
-npx wrangler secret put JWT_SECRET
-npx wrangler secret put ADMIN_PASSWORD
-# ...repeat for SMTP_*, IMAGEKIT_*, GROQ_*, NOTIFICATION_EMAIL, EMAIL_CC
-```
-
-`NEXT_PUBLIC_*` variables are inlined by `next build`, so export them (or put
-them in `.env.production`) before deploying:
-
-```bash
-export NEXT_PUBLIC_SITE_URL=https://jptechnologies.co
-npm run deploy
-```
+1. Import the repo in Vercel (Framework preset: **Next.js**).
+2. Add the environment variables from `.env` under
+   Project → Settings → Environment Variables (for all environments):
+   `ADMIN_USER`, `ADMIN_PASSWORD`, `JWT_SECRET`, `MONGODB_URI`,
+   `NOTIFICATION_EMAIL`, `EMAIL_CC`, `SMTP_*`, `IMAGEKIT_*`, `GROQ_*`.
+   `NEXT_PUBLIC_SITE_URL` is optional; Vercel's own URL is used as a fallback.
+3. Deploy (`npm run build` is plain `next build`).
 
 ### Commands
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | Next.js dev server (Node.js runtime) |
-| `npm run build` | Build the Cloudflare Worker bundle (runs `opennextjs-cloudflare build`) |
-| `npm run build:next` | Plain Next.js build (`next build`) without the Worker bundle |
-| `npm run preview` | Build and run the app in the local Workers runtime |
-| `npm run deploy` | Build and deploy the Worker to Cloudflare |
-| `npm run upload` | Build and upload a new Worker version without promoting it |
-| `npm run cf-typegen` | Regenerate `cloudflare-env.d.ts` from `wrangler.jsonc` |
+| `npm run dev` | Next.js dev server |
+| `npm run build` | Production build (`next build`) |
+| `npm start` | Serve the production build locally |
+| `npm run lint` | ESLint |
+| `npm run test:smtp` | Verify the SMTP settings |
 
-### Workers Builds (Git-connected deploys)
+### Vercel notes
 
-If you connect the repo in Cloudflare Workers Builds, use:
-
-- **Build command:** `npm run build`
-- **Deploy command:** `npx wrangler deploy` (or `npm run deploy`)
-
-`npm run build` produces `.open-next`, and `wrangler deploy` detects the
-OpenNext project and hands off to `opennextjs-cloudflare deploy`. A deploy
-without a prior OpenNext build fails with "Could not find compiled Open Next
-config".
-
-### Cloudflare notes
-
-- Database connections are opened per request in `lib/db.ts`; Cloudflare does
-  not allow sockets to be reused across requests.
-- SMTP works through `nodejs_compat`. Cloudflare blocks port 25, so keep
-  `SMTP_PORT=465` (implicit TLS) or `587` (STARTTLS).
-- `next/image` runs with `unoptimized: true`, so images are served as uploaded
-  (no billed Cloudflare Images transformations). Keep source images reasonably
-  sized.
-- The Free plan allows 10 ms of CPU time per request. Static pages are served
-  straight from the assets binding, but dynamic routes (`/blogs`, `/careers`,
-  the admin APIs) do server rendering and DB work; watch
-  Workers & Pages → `jp-tech` → Logs after deploy. If you see
-  "exceeded CPU time", either upgrade to Workers Paid ($5/month, 30 s CPU) or
-  add caching in front of those routes.
-- After the first deploy, attach the domain under Workers & Pages →
-  `jp-tech` → Settings → Domains & Routes.
+- `lib/db.ts` caches the Mongoose connection on `globalThis`, so warm
+  serverless functions reuse it and concurrent cold requests share a single
+  connection attempt.
+- SMTP needs outbound TCP; Vercel allows ports 465 (implicit TLS) and 587
+  (STARTTLS), so keep `SMTP_PORT` at one of those.
+- The canonical URL resolves from `NEXT_PUBLIC_SITE_URL`, then Vercel's
+  production URL, then `https://jptechnologies.co` (see `lib/site.ts`).
+- Attach the custom domain under Project → Settings → Domains.
 
 ## Deploying to Netlify
 

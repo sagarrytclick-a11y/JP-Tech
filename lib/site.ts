@@ -3,14 +3,18 @@
  *
  * Resolution order:
  *  1. NEXT_PUBLIC_SITE_URL  — set this to force a domain (e.g. the custom domain).
- *  2. URL                   — set automatically by Netlify to the site's main URL,
- *                             so canonicals stay correct on the *.netlify.app domain
- *                             until jptechnologies.co is attached.
+ *  2. VERCEL_PROJECT_PRODUCTION_URL / VERCEL_URL — set automatically by Vercel,
+ *     so canonicals stay correct on the *.vercel.app domain until
+ *     jptechnologies.co is attached.
  *  3. Production domain     — final fallback.
  */
+const vercelUrl =
+  process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim() ||
+  process.env.VERCEL_URL?.trim();
+
 const resolvedSiteUrl = (
   process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
-  process.env.URL?.trim() ||
+  (vercelUrl ? `https://${vercelUrl.replace(/^https?:\/\//, '')}` : '') ||
   'https://jptechnologies.co'
 ).replace(/\/+$/, '');
 

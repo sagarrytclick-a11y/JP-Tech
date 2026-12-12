@@ -1,5 +1,4 @@
 import mongoose, { type Connection } from 'mongoose';
-import { cache } from 'react';
 import BlogSchema from '@/models/Blog';
 import CareerApplicationSchema from '@/models/CareerApplication';
 import EnquirySchema from '@/models/Enquiry';
@@ -15,25 +14,44 @@ const CONNECTION_OPTIONS = {
 } as const;
 
 /**
- * Cloudflare Workers cannot share a socket between requests ("Cannot perform
- * I/O on behalf of a different request"), so the connection is created inside
- * the request context instead of being cached in a module-level singleton.
+ * Vercel keeps a serverless function instance warm between invocations, so the
+ * connection is cached on `globalThis` (survives hot reloads in dev and module
+ * re-evaluation) instead of being reopened on every request.
  *
- * `cache()` dedupes the connection for the duration of a single request and
- * falls back to a fresh connection when called outside a request (build time).
+ * The promise is cached too, so concurrent requests on a cold instance share a
+ * single connection attempt.
  */
-export const connectDB = cache(async (): Promise<Connection> => {
-  const connection = mongoose.createConnection(MONGODB_URI, CONNECTION_OPTIONS);
+type MongooseCache = {
+  connection?: Connection;
+  promise?: Promise<Connection>;
+};
 
-  try {
-    await connection.asPromise();
-  } catch (error) {
-    await connection.destroy().catch(() => undefined);
-    throw error;
+const globalWithMongoose = globalThis as typeof globalThis & {
+  _mongooseCache?: MongooseCache;
+};
+
+const cache = (globalWithMongoose._mongooseCache ??= {});
+
+export async function connectDB(): Promise<Connection> {
+  if (cache.connection?.readyState === 1) return cache.connection;
+
+  if (!cache.promise) {
+    const connection = mongoose.createConnection(MONGODB_URI, CONNECTION_OPTIONS);
+    cache.promise = connection
+      .asPromise()
+      .then(() => {
+        cache.connection = connection;
+        return connection;
+      })
+      .catch(async (error: unknown) => {
+        cache.promise = undefined;
+        await connection.destroy().catch(() => undefined);
+        throw error;
+      });
   }
 
-  return connection;
-});
+  return cache.promise;
+}
 
 export async function getEnquiryModel() {
   const connection = await connectDB();
